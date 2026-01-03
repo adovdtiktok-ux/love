@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>For You</title>
+<style>
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: black;
+  overflow: hidden;
+  font-family: monospace;
+}
+
+#code {
+  color: #00ffcc;
+  white-space: pre;
+  font-size: 14px;
+  padding: 20px;
+  animation: scroll 6s linear forwards;
+}
+
+@keyframes scroll {
+  from { transform: translateY(100%); }
+  to { transform: translateY(-100%); }
+}
+
+#scene {
+  display: none;
+  perspective: 800px;
+  width: 100%;
+  height: 100%;
+}
+
+#heart {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform-style: preserve-3d;
+  animation: beat 1.5s infinite ease-in-out,
+             float 4s infinite ease-in-out;
+}
+
+@keyframes beat {
+  0%,100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -50%) scale(1.15); }
+}
+
+@keyframes float {
+  0%,100% { transform: translateZ(-40px); }
+  50% { transform: translateZ(40px); }
+}
+
+.dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: red;
+  transform: rotate(45deg);
+  opacity: 0.9;
+}
+</style>
+</head>
+<body>
+
+<div id="code"></div>
+
+<div id="scene">
+  <div id="heart"></div>
+</div>
+
+<script>
+// ====== КОД КАК У ПРОГРАММИСТОВ ======
+const code = [];
+for (let i = 0; i < 300; i++) {
+  code.push(`if (love > ${i}) { heart.beat(); }`);
+}
+document.getElementById("code").textContent = code.join("\n");
+
+// ====== СЕРДЦЕ ======
+function createHeart() {
+  const heart = document.getElementById("heart");
+  const points = [];
+  for (let t = 0; t < Math.PI * 2; t += 0.2) {
+    const x = 16 * Math.pow(Math.sin(t), 3);
+    const y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+    points.push({x, y});
+  }
+
+  points.forEach(p => {
+    for (let z = -20; z <= 20; z += 8) {
+      const d = document.createElement("div");
+      d.className = "dot";
+      d.style.left = (p.x * 8) + "px";
+      d.style.top = (p.y * 8) + "px";
+      d.style.transform = `translate3d(${p.x*8}px, ${p.y*8}px, ${z}px) rotate(45deg)`;
+      heart.appendChild(d);
+    }
+  });
+}
+
+setTimeout(() => {
+  document.getElementById("code").style.display = "none";
+  document.getElementById("scene").style.display = "block";
+  createHeart();
+}, 6000);
+</script>
+
+</body>
+</html>
